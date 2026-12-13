@@ -1,0 +1,53 @@
+// TODO: Unary minus handling in parser
+// TODO: Support full signed integer range (INT_MIN edge case)
+
+#include <stdio.h>
+#include <stdlib.h>
+
+#include "lexer.h"
+#include "token.h"
+
+/*
+    #TODO
+    at a later stage:
+    implement a command-line option '--version':
+    for example: .\lexkeimc.exe --version
+*/
+#define LEXKEIM_VERSION 1
+
+
+
+int main(void)
+{
+    char source[] = "(5 * 11) + 20";
+    size_t token_capacity = 5;
+
+    Token *tokens = malloc(token_capacity * sizeof(Token));
+    if (tokens == NULL)
+    {
+        fprintf(stderr, "ERROR: Memory allocation failed.\n");
+        return 1;
+    }
+    size_t token_count = 0;
+
+
+    int result = tokenize(source, &tokens, &token_count, &token_capacity);
+    printf("result: %d\n", result);
+
+    if (result != 0)
+    {
+        free(tokens);
+        return result;
+    }
+
+    printf("Token count: %zu\n", token_count);
+    printf("Token capacity: %zu\n", token_capacity);
+
+    for (size_t i = 0; i < token_count; i++)
+    {
+        printf("Token[%zu]: Type = %s, Value = %d\n", i, token_type_to_string(tokens[i].type), tokens[i].value);
+    }
+
+    free(tokens);
+    return result;
+}

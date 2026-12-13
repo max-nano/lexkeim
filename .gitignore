@@ -1,0 +1,9 @@
+*.exe
+*.o
+*.obj
+*.i
+*.s
+*.asm
+build/
+out/
+.vscode/
