@@ -3,6 +3,8 @@
 
 #include <stdbool.h>
 
+static bool parse_expression(Token **pptr);
+
 /*
     Extended Backus-Naur Form (EBNF):
 
@@ -38,13 +40,20 @@ static bool match_token(Token **pptr, TokenType expected_type)
     else return false;
 }
 
-//#TODO:
-// NUMBER (Check)
-// "(" <expression> ")" (todo)
-// NUMBER | "(" <expression> ")"
+
+
 static bool parse_factor(Token **pptr)
 {
-    return (match_token(pptr, TOKEN_NUMBER));
+    if (match_token(pptr, TOKEN_NUMBER)) return true;
+
+    if (match_token(pptr, TOKEN_OPENING_PARENTHESIS))
+    {
+        if (!parse_expression(pptr)) return false;
+
+        return (match_token(pptr, TOKEN_CLOSING_PARENTHESIS));
+    }
+
+    return false;
 }
 
 static bool parse_term(Token **pptr)

@@ -6,6 +6,7 @@
 
 #include "lexer.h"
 #include "token.h"
+#include "parser.h"
 
 /*
     #TODO
@@ -19,7 +20,7 @@
 
 int main(void)
 {
-    char source[] = "(5 * 11) + 20";
+    char source[] = "1 + (2 * (3 + 4))";
     size_t token_capacity = 5;
 
     Token *tokens = malloc(token_capacity * sizeof(Token));
@@ -47,6 +48,19 @@ int main(void)
     {
         printf("Token[%zu]: Type = %s, Value = %d\n", i, token_type_to_string(tokens[i].type), tokens[i].value);
     }
+
+
+    if (parse(tokens))
+    {
+        printf("Syntax is valid.\n");
+    }
+    else
+    {
+        fprintf(stderr, "Error: Invalid syntax.\n");
+        free(tokens);
+        return 1;
+    }
+
 
     free(tokens);
     return result;
