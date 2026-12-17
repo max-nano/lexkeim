@@ -2,9 +2,8 @@
 #define LEXKEIM_PARSER_H
 
 #include "token.h"
+#include "ast.h"
 
-#include <stdbool.h>
-
-bool parse(Token *tokens);
+ASTNode *parse(Token *tokens);
 
 #endif

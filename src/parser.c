@@ -1,9 +1,11 @@
 #include "parser.h"
 #include "token.h"
+#include "ast.h"
 
 #include <stdbool.h>
+#include <stddef.h>
 
-static bool parse_expression(Token **pptr);
+static ASTNode *parse_expression(Token **pptr);
 
 /*
     Extended Backus-Naur Form (EBNF):
@@ -42,51 +44,109 @@ static bool match_token(Token **pptr, TokenType expected_type)
 
 
 
-static bool parse_factor(Token **pptr)
+static ASTNode *parse_factor(Token **pptr)
 {
-    if (match_token(pptr, TOKEN_NUMBER)) return true;
+    if (check_token(*pptr, TOKEN_NUMBER))
+    {
+        int value = (*pptr)->value;
+        advance_token(pptr);
+
+        return (create_number_node(value));
+    }
 
     if (match_token(pptr, TOKEN_OPENING_PARENTHESIS))
     {
-        if (!parse_expression(pptr)) return false;
+        ASTNode *node = parse_expression(pptr);
 
-        return (match_token(pptr, TOKEN_CLOSING_PARENTHESIS));
+        if (node == NULL) return NULL;
+
+        if (match_token(pptr, TOKEN_CLOSING_PARENTHESIS) == false)
+        {
+            free_ast(node);
+            return NULL;
+        }
+
+        return node;
     }
 
-    return false;
+    return NULL;
 }
 
-static bool parse_term(Token **pptr)
+// #TODO: need to refactor parse_term() and parse_expression(). Maybe as function pointers.
+static ASTNode *parse_term(Token **pptr)
 {
-    if (!parse_factor(pptr)) return false;
+    ASTNode *left = parse_factor(pptr);
+    if (left == NULL) return NULL;
 
-    while (match_token(pptr, TOKEN_MULTIPLY) || match_token(pptr, TOKEN_DIVIDE))
+    while (check_token(*pptr, TOKEN_MULTIPLY) || check_token(*pptr, TOKEN_DIVIDE))
     {
-        if (!parse_factor(pptr)) return false;
+        TokenType operator_type = (*pptr)->type;
+        advance_token(pptr);
+
+        ASTNode *right = parse_factor(pptr);
+        if (right == NULL)
+        {
+            free_ast(left);
+            return NULL;
+        }
+
+        ASTNode *node = create_binary_operator_node(operator_type, left, right);
+        if (node == NULL)
+        {
+            free_ast(left);
+            free_ast(right);
+            return NULL;
+        }
+        left = node;
     }
 
-    return true;
+    return left;
 }
 
-static bool parse_expression(Token **pptr)
+static ASTNode *parse_expression(Token **pptr)
 {
-    if (!parse_term(pptr)) return false;
+    ASTNode *left = parse_term(pptr);
+    if (left == NULL) return NULL;
 
-    while (match_token(pptr, TOKEN_PLUS) || match_token(pptr, TOKEN_MINUS))
+    while (check_token(*pptr, TOKEN_PLUS) || check_token(*pptr, TOKEN_MINUS))
     {
-        if (!parse_term(pptr)) return false;
+        TokenType operator_type = (*pptr)->type;
+        advance_token(pptr);
+
+        ASTNode *right = parse_term(pptr);
+        if (right == NULL)
+        {
+            free_ast(left);
+            return NULL;
+        }
+
+        ASTNode *node = create_binary_operator_node(operator_type, left, right);
+        if (node == NULL)
+        {
+            free_ast(left);
+            free_ast(right);
+            return NULL;
+        }
+        left = node;
     }
 
-    return true;
+    return left;
 }
 
 
 
-bool parse(Token *tokens)
+ASTNode *parse(Token *tokens)
 {
     Token *ptr = tokens;
 
-    if (!parse_expression(&ptr)) return false;
+    ASTNode *root = parse_expression(&ptr);
+    if (root == NULL) return NULL;
 
-    return check_token(ptr, TOKEN_EOF);
+    if (check_token(ptr, TOKEN_EOF) == false)
+    {
+        free_ast(root);
+        return NULL;
+    }
+
+    return root;
 }

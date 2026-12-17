@@ -1,5 +1,11 @@
-// TODO: Unary minus handling in parser
-// TODO: Support full signed integer range (INT_MIN edge case)
+/* #TODO:
+    - unary operators
+    - Unary minus handling in parser
+    - Limiting the recursion depth
+    - Support full signed integer range (INT_MIN edge case)
+    - print()
+*/
+
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -7,6 +13,7 @@
 #include "lexer.h"
 #include "token.h"
 #include "parser.h"
+#include "ast.h"
 
 /*
     #TODO
@@ -14,7 +21,7 @@
     implement a command-line option '--version':
     for example: .\lexkeimc.exe --version
 */
-#define LEXKEIM_VERSION 1
+//#define LEXKEIM_VERSION 1
 
 
 
@@ -50,18 +57,19 @@ int main(void)
     }
 
 
-    if (parse(tokens))
+    ASTNode *root = parse(tokens);
+    if (root == NULL)
     {
-        printf("Syntax is valid.\n");
-    }
-    else
-    {
-        fprintf(stderr, "Error: Invalid syntax.\n");
+        fprintf(stderr, "ERROR: Parsing failed.\n");
         free(tokens);
         return 1;
     }
 
-
     free(tokens);
-    return result;
+    printf("AST created successfully.\n");
+
+    print_ast(root, 0);
+    free_ast(root);
+
+    return 0;
 }
