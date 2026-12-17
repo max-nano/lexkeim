@@ -36,7 +36,7 @@ Requirements:
 - GCC with C17 support
 
 ```sh
-gcc -std=c17 -Wall -Wextra src/main.c src/lexer.c src/token.c -o lexkeimc
+gcc -std=c17 -Wall -Wextra src/main.c src/token.c src/lexer.c src/parser.c src/ast.c -o lexkeimc
 ```
 
 ## Run
