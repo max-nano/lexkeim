@@ -1,9 +1,9 @@
 /* #TODO:
-    - unary operators
-    - Unary minus handling in parser
-    - Limiting the recursion depth
-    - Support full signed integer range (INT_MIN edge case)
-    - print()
+    - Support unary operators (unary plus and unary minus).
+    - Limiting the recursion depth.
+    - Support full signed integer range (INT_MIN edge case).
+    - print().
+    - float numbers (current only int).
 */
 
 
@@ -14,6 +14,7 @@
 #include "token.h"
 #include "parser.h"
 #include "ast.h"
+#include "evaluator.h"
 
 /*
     #TODO
@@ -27,7 +28,7 @@
 
 int main(void)
 {
-    char source[] = "1 + (2 * (3 + 4))";
+    char source[] = "10 + 20 * 30";
     size_t token_capacity = 5;
 
     Token *tokens = malloc(token_capacity * sizeof(Token));
@@ -39,13 +40,13 @@ int main(void)
     size_t token_count = 0;
 
 
-    int result = tokenize(source, &tokens, &token_count, &token_capacity);
-    printf("result: %d\n", result);
+    int lexer_status = tokenize(source, &tokens, &token_count, &token_capacity);
+    printf("Lexer status: %d\n", lexer_status);
 
-    if (result != 0)
+    if (lexer_status != 0)
     {
         free(tokens);
-        return result;
+        return lexer_status;
     }
 
     printf("Token count: %zu\n", token_count);
@@ -69,6 +70,18 @@ int main(void)
     printf("AST created successfully.\n");
 
     print_ast(root, 0);
+
+
+    int evaluation_result = 0;
+
+    if (evaluate_ast(root, &evaluation_result) != 0)
+    {
+        free_ast(root);
+        return 1;
+    }
+
+    printf("Evaluation result: %d\n", evaluation_result);
+
     free_ast(root);
 
     return 0;

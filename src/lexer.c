@@ -138,6 +138,7 @@ int tokenize(char *source, Token **ptokens, size_t *token_count, size_t *token_c
 
             if (append_token(ptokens, token_count, token_capacity, token) != 0) return 1;
         }
+
         else if (is_operator(*ptr))
         {
             Token token = {
@@ -148,6 +149,7 @@ int tokenize(char *source, Token **ptokens, size_t *token_count, size_t *token_c
             if (append_token(ptokens, token_count, token_capacity, token) != 0) return 1;
             ptr++;
         }
+
         else if (is_delimiter(*ptr))
         {
             Token token = {
@@ -158,14 +160,17 @@ int tokenize(char *source, Token **ptokens, size_t *token_count, size_t *token_c
             if (append_token(ptokens, token_count, token_capacity, token) != 0) return 1;
             ptr++;
         }
+
         else if (is_whitespace(*ptr))
         {
             skip_whitespace(&ptr);
         }
+        
         else
         {
             ptrdiff_t position = ptr - source;
             fprintf(stderr, "ERROR: Unknown character '%c' at position %td.\n", *ptr, position);
+
             return 1;
         }
     }
@@ -174,10 +179,7 @@ int tokenize(char *source, Token **ptokens, size_t *token_count, size_t *token_c
         .value = 0
     };
 
-    if (append_token(ptokens, token_count, token_capacity, token) != 0)
-    {
-        return 1;
-    }
+    if (append_token(ptokens, token_count, token_capacity, token) != 0) return 1;
 
     return 0;
 }

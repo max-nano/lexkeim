@@ -25,12 +25,17 @@ Lexkeim is currently in early development.
 - Abstract Syntax Tree (AST) construction
 - Recursive AST traversal and visualization
 - Dynamic memory management
+- AST evaluation (tree-walking interpreter)
+- Signed integer arithmetic
+- Arithmetic overflow prevention
+- Division-by-zero detection
+- Recursive error propagation
 
 ## Roadmap
 
 - [x] Lexical Analysis (Lexer)
 - [x] Syntax Analysis (Parser & AST)
-- [ ] AST Evaluation (Tree-Walking Interpreter)
+- [x] AST Evaluation (Tree-Walking Interpreter)
 - [ ] Semantic Analysis
 - [ ] Code Generation
 - [ ] Source File Processing
@@ -43,7 +48,7 @@ Requirements:
 - GCC with C17 support
 
 ```sh
-gcc -std=c17 -Wall -Wextra src/main.c src/lexer.c src/token.c src/parser.c src/ast.c -o lexkeimc
+gcc -std=c17 -Wall -Wextra src/main.c src/lexer.c src/token.c src/parser.c src/ast.c src/evaluator.c -o lexkeimc
 ```
 
 ## Run
@@ -60,16 +65,43 @@ Linux:
 ./lexkeimc
 ```
 
-The current implementation tokenizes and parses a hardcoded arithmetic expression, constructs an Abstract Syntax Tree (AST) and displays its hierarchical structure.
+The current implementation tokenizes and parses a hardcoded arithmetic expression, constructs an Abstract Syntax Tree (AST) and evaluates it using a recursive tree-walking interpreter.
+
+## Example
+
+Source expression:
+
+```text
+10 + 20 * 30
+```
+
+Abstract Syntax Tree:
+
+```text
+TOKEN_PLUS
+    NUMBER: 10
+    TOKEN_MULTIPLY
+        NUMBER: 20
+        NUMBER: 30
+```
+
+Evaluation result:
+
+```text
+610
+```
 
 ## Testing
 
-- Tested on Windows and Linux
-- Valid and invalid arithmetic expressions
-- Integer literal overflow detection
+- Compiler frontend tested on Windows and Linux
+- Memory leak analysis using Valgrind (Linux)
+- 29 manual evaluator test cases successfully completed on Windows
+- Operator precedence and associativity testing
+- Boundary value analysis
+- Signed integer overflow testing
+- Division-by-zero testing
 - Dynamic token buffer growth
-- Nested expressions and operator precedence
-- Memory leak detection using Valgrind (Linux)
+- Recursive error propagation testing
 
 ### Memory Analysis
 
