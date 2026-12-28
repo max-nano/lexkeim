@@ -30,16 +30,48 @@ Lexkeim is currently in early development.
 - Arithmetic overflow prevention
 - Division-by-zero detection
 - Recursive error propagation
+- Source file processing (.lexk)
+- Dynamic source buffer allocation
+- Allocation size overflow prevention
+- File I/O error handling
+- Explicit memory ownership contracts
+- Const correctness in the lexer
+- Public API documentation
 
 ## Roadmap
 
 - [x] Lexical Analysis (Lexer)
 - [x] Syntax Analysis (Parser & AST)
 - [x] AST Evaluation (Tree-Walking Interpreter)
+- [x] Source File Processing
+- [ ] Command-Line Interface (CLI)
 - [ ] Semantic Analysis
 - [ ] Code Generation
-- [ ] Source File Processing
-- [ ] Command-Line Interface (CLI)
+
+## Project Structure
+
+```text
+lexkeim/
+├── examples/
+│   └── arithmetic.lexk
+├── src/
+│   ├── ast.c
+│   ├── ast.h
+│   ├── evaluator.c
+│   ├── evaluator.h
+│   ├── lexer.c
+│   ├── lexer.h
+│   ├── main.c
+│   ├── parser.c
+│   ├── parser.h
+│   ├── source.c
+│   ├── source.h
+│   ├── token.c
+│   └── token.h
+├── .gitattributes
+├── .gitignore
+└── README.md
+```
 
 ## Build
 
@@ -48,10 +80,12 @@ Requirements:
 - GCC with C17 support
 
 ```sh
-gcc -std=c17 -Wall -Wextra src/main.c src/lexer.c src/token.c src/parser.c src/ast.c src/evaluator.c -o lexkeimc
+gcc -std=c17 -Wall -Wextra src/main.c src/lexer.c src/token.c src/parser.c src/ast.c src/evaluator.c src/source.c -o lexkeimc
 ```
 
 ## Run
+
+Run Lexkeim from the project root directory.
 
 Windows (PowerShell):
 
@@ -65,11 +99,13 @@ Linux:
 ./lexkeimc
 ```
 
-The current implementation tokenizes and parses a hardcoded arithmetic expression, constructs an Abstract Syntax Tree (AST) and evaluates it using a recursive tree-walking interpreter.
+The current implementation reads the source file `examples/arithmetic.lexk`, tokenizes and parses its contents, constructs an Abstract Syntax Tree (AST) and evaluates it using a recursive tree-walking interpreter.
+
+The source file path is currently hardcoded. Command-line support for specifying source files is planned.
 
 ## Example
 
-Source expression:
+Source file (`examples/arithmetic.lexk`):
 
 ```text
 10 + 20 * 30
@@ -96,12 +132,16 @@ Evaluation result:
 - Compiler frontend tested on Windows and Linux
 - Memory leak analysis using Valgrind (Linux)
 - 29 manual evaluator test cases successfully completed on Windows
+- 8 manual integration test cases successfully completed on Windows
 - Operator precedence and associativity testing
 - Boundary value analysis
 - Signed integer overflow testing
 - Division-by-zero testing
 - Dynamic token buffer growth
 - Recursive error propagation testing
+- Empty source file testing
+- Missing source file testing
+- Source file processing and evaluation pipeline testing
 
 ### Memory Analysis
 

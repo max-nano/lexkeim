@@ -1,3 +1,5 @@
+// TODO: Improve const correctness in the lexer
+
 #include "lexer.h"
 
 #include <stdio.h>
@@ -12,7 +14,7 @@ static bool is_digit(char character)
     return (character >= '0' && character <= '9');
 }
 
-static int read_number(char **pptr, int *result_number)
+static int read_number(const char **pptr, int *result_number)
 {
     int number = 0;
 
@@ -48,7 +50,7 @@ static bool is_whitespace(char character)
     );
 }
 
-static void skip_whitespace(char **pptr)
+static void skip_whitespace(const char **pptr)
 {
     while (is_whitespace(**pptr))
     {
@@ -119,9 +121,9 @@ static bool is_delimiter(char character)
 
 
 
-int tokenize(char *source, Token **ptokens, size_t *token_count, size_t *token_capacity)
+int tokenize(const char *source, Token **ptokens, size_t *token_count, size_t *token_capacity)
 {
-    char *ptr = source;
+    const char *ptr = source;
 
     while (*ptr != '\0')
     {

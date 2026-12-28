@@ -15,6 +15,7 @@
 #include "parser.h"
 #include "ast.h"
 #include "evaluator.h"
+#include "source.h"
 
 /*
     #TODO
@@ -28,26 +29,41 @@
 
 int main(void)
 {
-    char source[] = "10 + 20 * 30";
-    size_t token_capacity = 5;
+    char *source = read_source_file("examples/arithmetic.lexk");
 
+    if (source == NULL)
+    {
+        return 1;
+    }
+
+
+    size_t token_capacity = 5;
     Token *tokens = malloc(token_capacity * sizeof(Token));
+
+
     if (tokens == NULL)
     {
         fprintf(stderr, "ERROR: Memory allocation failed.\n");
+        free(source);
+
         return 1;
     }
+
+
     size_t token_count = 0;
 
-
     int lexer_status = tokenize(source, &tokens, &token_count, &token_capacity);
-    printf("Lexer status: %d\n", lexer_status);
 
     if (lexer_status != 0)
     {
         free(tokens);
+        free(source);
+
         return lexer_status;
     }
+
+    free(source);
+
 
     printf("Token count: %zu\n", token_count);
     printf("Token capacity: %zu\n", token_capacity);
@@ -59,14 +75,17 @@ int main(void)
 
 
     ASTNode *root = parse(tokens);
+
     if (root == NULL)
     {
         fprintf(stderr, "ERROR: Parsing failed.\n");
         free(tokens);
+
         return 1;
     }
 
     free(tokens);
+
     printf("AST created successfully.\n");
 
     print_ast(root, 0);
@@ -77,6 +96,7 @@ int main(void)
     if (evaluate_ast(root, &evaluation_result) != 0)
     {
         free_ast(root);
+
         return 1;
     }
 
